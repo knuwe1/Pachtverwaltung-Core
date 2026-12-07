@@ -20,7 +20,7 @@ build-backend = "setuptools.build_meta"
 include = ["pachtkern*"]
 
 [tool.setuptools.package-data]
-pachtkern = ["schema/init/*.sql", "schema/demo/*.sql", "web/*.html", "web/leaflet/**/*"]
+pachtkern = ["schema/init/*.sql", "schema/demo/*.sql", "schema/demo/*.sh", "web/*.html", "web/leaflet/**/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
