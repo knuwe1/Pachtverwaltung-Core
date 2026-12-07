@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 24" width="1200" height="24" role="presentation" aria-hidden="true"><style>@media (prefers-color-scheme:dark){.m-ink{stroke:#e2e8f0}.m-core{stroke:#93b4e6}.m-web{stroke:#5eead4}.m-qgis{stroke:#86d39a}.str-gold{stroke:#f5c451}.str-core{stroke:#93b4e6}.str-web{stroke:#5eead4}.str-qgis{stroke:#86d39a}.str-line{stroke:#30363d}.fill-core{fill:#93b4e6}.fill-web{fill:#5eead4}.fill-qgis{fill:#86d39a}.fill-ground{fill:#0d1117}.fill-surface{fill:#161b22}.fill-tint{fill:#1c2430}.fill-ink{fill:#e2e8f0}.fill-ink2{fill:#94a3b8}.fill-gold{fill:#f5c451}}</style>
+<line stroke="#e2e8f0" class="str-line" x1="0" y1="12" x2="560" y2="12" stroke-width="1.5"/>
+<line stroke="#e2e8f0" class="str-line" x1="640" y1="12" x2="1200" y2="12" stroke-width="1.5"/>
+<polygon stroke="#b7791f" class="str-gold" points="586,9 598,4 612,8 613,17 601,21 585,18" fill="none" stroke-width="1.6" stroke-dasharray="3 2.4" stroke-linejoin="round"/>
+</svg>

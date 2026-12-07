@@ -1,0 +1,26 @@
+[project]
+name = "pachtkern"
+version = "1.2.1"
+description = "Kern der Kommunalen Pachtverwaltung: Fachdienste, Basisschema und Schema-Aktualisierung (ohne QGIS)"
+requires-python = ">=3.10"
+# Im QGIS-Plugin bringt QGIS die Bibliotheken mit; die Web-Anwendung legt ihre Fassungen selbst fest.
+dependencies = []
+
+[project.optional-dependencies]
+# psycopg2: Datenbank; numpy/pypdfium2: Textebene und Texterkennung von PDFs; cryptography: Pächter-Paket
+# Untergrenzen: älteste geprüfte Fassungen (Core #15); die CI prüft die jeweils neuesten mit pip-audit.
+alle = ["psycopg2-binary>=2.9.6", "numpy>=1.24", "pypdfium2>=4.25", "cryptography>=42"]
+test = ["pytest>=8"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["pachtkern*"]
+
+[tool.setuptools.package-data]
+pachtkern = ["schema/init/*.sql", "schema/demo/*.sql", "web/*.html", "web/leaflet/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

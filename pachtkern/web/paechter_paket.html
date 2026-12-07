@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob: https://sgx.geodatenzentrum.de; connect-src data:; font-src data:; object-src blob:; frame-src blob:; base-uri 'none'; form-action 'none'">
+<title>Pachtdaten</title>
+<!--
+  Pächter-Paket der Kommunalen Pachtverwaltung. Die Daten sind verschlüsselt (AES-256, Passwort nötig) und werden
+  nur in diesem Browser entschlüsselt. Hintergrundkarte (nur online): basemap.de, © GeoBasis-DE / BKG, CC BY 4.0.
+
+  Kommunale Pachtverwaltung (Pachtverwaltung-Core), Copyright 2026 Knut Wehr und Jens Rieso,
+  Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+
+  Enthält Leaflet 1.9.4 (https://leafletjs.com) unter folgender Lizenz:
+
+/*LEAFLET_LIZENZ*/
+-->
+<style>/*LEAFLET_CSS*/</style>
+<style>
+:root{--grund:#f4f6f3;--karte:#fff;--text:#1d2a1f;--leise:#5d6b60;--linie:#d6ddd6;--gruen:#2e6b3a;--gruen2:#e3efe3;
+--rot:#b03a2e;--gelb:#b7950b;--schatten:0 1px 3px rgba(0,0,0,.12)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--grund);color:var(--text);
+font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+button,select,input{font:inherit}
+.versteckt{display:none!important}
+#sperre{min-height:100%;display:flex;align-items:center;justify-content:center;padding:16px}
+.kasten{background:var(--karte);border-radius:12px;box-shadow:var(--schatten);padding:22px;max-width:420px;width:100%}
+.kasten h1{font-size:1.35rem;margin:0 0 4px}
+.kasten p{margin:6px 0;color:var(--leise)}
+.kasten input{width:100%;padding:11px 12px;border:1px solid var(--linie);border-radius:8px;margin:14px 0 10px;font-size:1rem}
+.knopf{background:var(--gruen);color:#fff;border:0;border-radius:8px;padding:10px 16px;cursor:pointer;font-weight:600}
+.knopf.leicht{background:var(--gruen2);color:var(--gruen)}
+.knopf:disabled{opacity:.6}
+.fehler{color:var(--rot);min-height:1.4em}
+header{background:var(--gruen);color:#fff;padding:10px 16px calc(10px) 16px;position:sticky;top:0;z-index:1000}
+header h1{margin:0;font-size:1.1rem}
+header .unter{opacity:.85;font-size:.85rem}
+nav{display:flex;gap:4px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--linie);position:sticky;top:52px;z-index:999;
+padding:0 8px;scrollbar-width:none}
+nav button{border:0;background:none;padding:11px 12px;color:var(--leise);border-bottom:3px solid transparent;white-space:nowrap;cursor:pointer}
+nav button.an{color:var(--gruen);border-bottom-color:var(--gruen);font-weight:600}
+main{padding:14px 16px 40px;max-width:1200px;margin:0 auto}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:14px}
+.kachel{background:#fff;border-radius:10px;box-shadow:var(--schatten);padding:12px}
+.kachel .wert{font-size:1.45rem;font-weight:700;color:var(--gruen)}
+.kachel .titel{color:var(--leise);font-size:.85rem}
+.karte{background:#fff;border-radius:10px;box-shadow:var(--schatten);padding:14px;margin-bottom:12px}
+.karte h2{font-size:1.05rem;margin:0 0 8px}
+.karte h3{font-size:.95rem;margin:12px 0 6px}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:4px 14px;margin:0}
+dt{color:var(--leise)} dd{margin:0}
+.tabelle{width:100%;border-collapse:collapse;font-size:.92rem}
+.tabelle th,.tabelle td{padding:7px 8px;border-bottom:1px solid var(--linie);text-align:left;vertical-align:top}
+.tabelle th{color:var(--leise);font-weight:600;cursor:pointer;white-space:nowrap;background:#fafbfa}
+.tabelle td.z,.tabelle th.z{text-align:right;white-space:nowrap}
+.rollen{overflow-x:auto}
+.marke{display:inline-block;padding:1px 8px;border-radius:10px;font-size:.8rem;background:var(--gruen2);color:var(--gruen)}
+.marke.warn{background:#fbeee0;color:#9a5b00} .marke.aus{background:#eee;color:#666}
+.frist{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--linie)}
+.frist:last-child{border:0}
+#kartenrahmen{position:relative}
+#kartenfeld{height:calc(100vh - 210px);min-height:360px;border-radius:10px;box-shadow:var(--schatten)}
+.kartenleiste{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.kartenleiste select{padding:7px;border:1px solid var(--linie);border-radius:8px;background:#fff}
+.legende{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:.88rem}
+.legende span i{display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:5px;vertical-align:-2px;border:1px solid #333}
+.flst-nr{background:transparent;border:0;box-shadow:none;color:#444;font-size:11px;font-weight:600;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.flst-nr:before{display:none}
+.hinweis{color:var(--leise);font-size:.85rem}
+.dokument{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--linie)}
+.dokument:last-child{border:0}
+.dokument .aktionen{display:flex;gap:6px;flex-shrink:0}
+.dokument a{text-decoration:none}
+svg text{font-family:inherit}
+.diagramm{max-width:760px;display:block}
+footer{color:var(--leise);font-size:.78rem;text-align:center;padding:10px 16px 24px}
+@media (max-width:600px){nav{top:56px} main{padding:10px 10px 30px} #kartenfeld{height:calc(100vh - 230px)}}
+</style>
+</head>
+<body>
+<section id="sperre">
+  <div class="kasten">
+    <h1 id="s_titel">Pachtdaten</h1>
+    <p id="s_unter"></p>
+    <form id="s_form" autocomplete="off">
+      <input id="s_passwort" type="password" placeholder="Passwort" autocomplete="current-password" required>
+      <div class="fehler" id="s_fehler"></div>
+      <button class="knopf" id="s_knopf" type="submit">Öffnen</button>
+    </form>
+    <p class="hinweis" style="margin-top:14px">Die Daten sind verschlüsselt und werden nur auf diesem Gerät geöffnet.
+      Das Passwort haben Sie getrennt von dieser Datei erhalten.</p>
+    <p class="hinweis">Mit Internetverbindung lädt die Karte ihren Hintergrund von basemap.de (Bundesamt für
+      Kartographie und Geodäsie); dabei erfährt dieser Dienst Ihre IP-Adresse und den angezeigten Kartenausschnitt.
+      Ohne Internet zeigt die Karte nur die Flächen.</p>
+  </div>
+</section>
+
+<div id="app" class="versteckt">
+  <header><h1 id="k_name"></h1><div class="unter" id="k_unter"></div></header>
+  <nav id="reiter"></nav>
+  <main id="inhalt"></main>
+  <footer id="fuss"></footer>
+</div>
+
+<script>/*LEAFLET_JS*/</script>
+<script id="huelle" type="application/json">__HUELLE__</script>
+<script id="daten" type="text/plain">__DATEN__</script>
+<script>
+"use strict";
+const H = JSON.parse(document.getElementById("huelle").textContent);
+const $ = (s) => document.querySelector(s);
+const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const zahl = (x, n = 0) => x == null ? "–" : new Intl.NumberFormat("de-DE", {minimumFractionDigits: n, maximumFractionDigits: n}).format(x);
+const euro = (x) => x == null ? "–" : zahl(x, 2) + " €";
+const ha = (m2) => m2 == null ? "–" : zahl(m2 / 10000, 4) + " ha";
+const datum = (s) => { if (!s) return "–"; const [j, m, t] = s.slice(0, 10).split("-"); return `${t}.${m}.${j}`; };
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+
+/* Die Hülle enthält nur Angaben zum Entschlüsseln; ältere Pakete trugen dort noch Titel, Gemeinde und Stand. */
+if (H.titel) { $("#s_titel").textContent = H.titel; document.title = H.titel; }
+if (H.stand) $("#s_unter").textContent = [H.gemeinde, "Stand " + datum(H.stand) + " " + H.stand.slice(11, 16)].filter(Boolean).join(" · ");
+/* Nur diese Arten zeigt der Browser direkt an; alles andere wird nur gespeichert (Core #13). */
+const ANZEIGEN = ["application/pdf", "image/png", "image/jpeg"];
+
+/* ---------- Entschlüsseln: WebCrypto, sonst eigene Umsetzung ---------- */
+async function datenBytes() {
+  const t = document.getElementById("daten").textContent.trim();
+  try { return new Uint8Array(await (await fetch("data:application/octet-stream;base64," + t)).arrayBuffer()); }
+  catch (e) { return b64(t); }
+}
+async function entschluesseln(passwort) {
+  const salz = b64(H.salz), iv = b64(H.iv), mac = b64(H.mac), geheim = await datenBytes();
+  const pw = new TextEncoder().encode(passwort);
+  const nachricht = new Uint8Array(salz.length + iv.length + geheim.length);
+  nachricht.set(salz); nachricht.set(iv, salz.length); nachricht.set(geheim, salz.length + iv.length);
+  const sc = window.crypto && window.crypto.subtle;
+  if (sc) {
+    const basis = await sc.importKey("raw", pw, "PBKDF2", false, ["deriveBits"]);
+    const bits = new Uint8Array(await sc.deriveBits({name: "PBKDF2", salt: salz, iterations: H.iterationen, hash: "SHA-256"}, basis, 512));
+    const kMac = await sc.importKey("raw", bits.slice(32), {name: "HMAC", hash: "SHA-256"}, false, ["verify"]);
+    if (!(await sc.verify("HMAC", kMac, mac, nachricht))) throw new Error("passwort");
+    const kAes = await sc.importKey("raw", bits.slice(0, 32), "AES-CTR", false, ["decrypt"]);
+    return new Uint8Array(await sc.decrypt({name: "AES-CTR", counter: iv, length: 64}, kAes, geheim));
+  }
+  const bits = JS.pbkdf2(pw, salz, H.iterationen, 64);
+  if (!JS.gleich(JS.hmac(bits.slice(32), nachricht), mac)) throw new Error("passwort");
+  return JS.aesCtr(bits.slice(0, 32), iv, geheim);
+}
+async function entpacken(roh) {
+  if (typeof DecompressionStream === "undefined") throw new Error("browser");
+  const strom = new Blob([roh]).stream().pipeThrough(new DecompressionStream("deflate"));
+  const b = new Uint8Array(await new Response(strom).arrayBuffer());
+  if (String.fromCharCode(b[0], b[1], b[2]) !== "PP1") throw new Error("format");
+  const n = new DataView(b.buffer, b.byteOffset).getUint32(3);
+  const kopf = JSON.parse(new TextDecoder().decode(b.subarray(7, 7 + n)));
+  let pos = 7 + n; kopf.inhalte = (kopf.laengen || []).map((l) => { const s = b.subarray(pos, pos + l); pos += l; return s; });
+  return kopf;
+}
+/* Rückfall ohne WebCrypto: SHA-256, HMAC, PBKDF2, AES-256-CTR */
+const JS = (() => {
+  const K = new Uint32Array([0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+  function sha256(d) {
+    const l = d.length, n = ((l + 9 + 63) >> 6) << 6, m = new Uint8Array(n); m.set(d); m[l] = 0x80;
+    const dv = new DataView(m.buffer); dv.setUint32(n - 4, l * 8); dv.setUint32(n - 8, Math.floor(l / 0x20000000));
+    const h = new Uint32Array([0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19]), w = new Uint32Array(64);
+    for (let o = 0; o < n; o += 64) {
+      for (let i = 0; i < 16; i++) w[i] = dv.getUint32(o + 4 * i);
+      for (let i = 16; i < 64; i++) { const a = w[i-15], b = w[i-2];
+        w[i] = (((a>>>7|a<<25)^(a>>>18|a<<14)^(a>>>3)) + w[i-16] + ((b>>>17|b<<15)^(b>>>19|b<<13)^(b>>>10)) + w[i-7]) >>> 0; }
+      let [a,b,c,e,f,g,hh,x] = [h[0],h[1],h[2],h[3],h[4],h[5],h[6],h[7]];
+      for (let i = 0; i < 64; i++) {
+        const t1 = (x + ((f>>>6|f<<26)^(f>>>11|f<<21)^(f>>>25|f<<7)) + ((f&g)^(~f&hh)) + K[i] + w[i]) >>> 0;
+        const t2 = (((a>>>2|a<<30)^(a>>>13|a<<19)^(a>>>22|a<<10)) + ((a&b)^(a&c)^(b&c))) >>> 0;
+        x = hh; hh = g; g = f; f = (e + t1) >>> 0; e = c; c = b; b = a; a = (t1 + t2) >>> 0;
+      }
+      h[0]+=a; h[1]+=b; h[2]+=c; h[3]+=e; h[4]+=f; h[5]+=g; h[6]+=hh; h[7]+=x;
+    }
+    const r = new Uint8Array(32), rv = new DataView(r.buffer); h.forEach((v, i) => rv.setUint32(4 * i, v)); return r;
+  }
+  function hmac(k, d) {
+    if (k.length > 64) k = sha256(k);
+    const ip = new Uint8Array(64 + d.length), op = new Uint8Array(96);
+    for (let i = 0; i < 64; i++) { const b = k[i] || 0; ip[i] = b ^ 0x36; op[i] = b ^ 0x5c; }
+    ip.set(d, 64); op.set(sha256(ip), 64); return sha256(op);
+  }
+  function pbkdf2(pw, salz, it, len) {
+    const out = new Uint8Array(len);
+    for (let blk = 1, pos = 0; pos < len; blk++) {
+      const s = new Uint8Array(salz.length + 4); s.set(salz); new DataView(s.buffer).setUint32(salz.length, blk);
+      let u = hmac(pw, s); const t = u.slice();
+      for (let i = 1; i < it; i++) { u = hmac(pw, u); for (let j = 0; j < 32; j++) t[j] ^= u[j]; }
+      out.set(t.subarray(0, Math.min(32, len - pos)), pos); pos += 32;
+    }
+    return out;
+  }
+  const gleich = (a, b) => a.length === b.length && a.every((x, i) => x === b[i]);
+  function aesCtr(key, iv, d) {
+    const S = new Uint8Array(256); let p = 1, q = 1;
+    do { p = p ^ ((p << 1) & 0xff) ^ (p & 0x80 ? 0x1b : 0); q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 0xff; if (q & 0x80) q ^= 0x09;
+      S[p] = q ^ ((q<<1|q>>7)&0xff) ^ ((q<<2|q>>6)&0xff) ^ ((q<<3|q>>5)&0xff) ^ ((q<<4|q>>4)&0xff) ^ 0x63; } while (p !== 1);
+    S[0] = 0x63;
+    const T0 = new Uint32Array(256), T1 = new Uint32Array(256), T2 = new Uint32Array(256), T3 = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) { const s = S[i], s2 = ((s << 1) ^ (s & 0x80 ? 0x1b : 0)) & 0xff, w = ((s2 << 24) | (s << 16) | (s << 8) | (s2 ^ s)) >>> 0;
+      T0[i] = w; T1[i] = (w >>> 8 | w << 24) >>> 0; T2[i] = (w >>> 16 | w << 16) >>> 0; T3[i] = (w >>> 24 | w << 8) >>> 0; }
+    const nk = 8, nr = 14, W = new Uint32Array(60), kv = new DataView(key.buffer, key.byteOffset);
+    for (let i = 0; i < nk; i++) W[i] = kv.getUint32(4 * i);
+    for (let i = nk, rc = 1; i < 60; i++) { let t = W[i - 1];
+      if (i % nk === 0) { t = (t << 8 | t >>> 24) >>> 0; t = (S[t>>>24]<<24 | S[t>>>16&255]<<16 | S[t>>>8&255]<<8 | S[t&255]) >>> 0; t = (t ^ (rc << 24)) >>> 0; rc = ((rc << 1) ^ (rc & 0x80 ? 0x1b : 0)) & 0xff; }
+      else if (i % nk === 4) t = (S[t>>>24]<<24 | S[t>>>16&255]<<16 | S[t>>>8&255]<<8 | S[t&255]) >>> 0;
+      W[i] = (W[i - nk] ^ t) >>> 0; }
+    const out = new Uint8Array(d.length), iv2 = new DataView(iv.buffer, iv.byteOffset);
+    const v0 = iv2.getUint32(0), v1 = iv2.getUint32(4); let hi = iv2.getUint32(8), lo = iv2.getUint32(12);
+    const ks = new Uint8Array(16), kd = new DataView(ks.buffer);
+    for (let pos = 0; pos < d.length; pos += 16) {
+      let a0 = v0 ^ W[0], a1 = v1 ^ W[1], a2 = hi ^ W[2], a3 = lo ^ W[3], k = 4;
+      for (let r = 1; r < nr; r++, k += 4) {
+        const b0 = T0[a0>>>24]^T1[a1>>>16&255]^T2[a2>>>8&255]^T3[a3&255]^W[k], b1 = T0[a1>>>24]^T1[a2>>>16&255]^T2[a3>>>8&255]^T3[a0&255]^W[k+1],
+              b2 = T0[a2>>>24]^T1[a3>>>16&255]^T2[a0>>>8&255]^T3[a1&255]^W[k+2], b3 = T0[a3>>>24]^T1[a0>>>16&255]^T2[a1>>>8&255]^T3[a2&255]^W[k+3];
+        a0 = b0; a1 = b1; a2 = b2; a3 = b3; }
+      const z = [a0, a1, a2, a3];
+      for (let j = 0; j < 4; j++) { const A = z[j], B = z[(j+1)%4], C = z[(j+2)%4], D = z[(j+3)%4];
+        kd.setUint32(4 * j, ((S[A>>>24]<<24 | S[B>>>16&255]<<16 | S[C>>>8&255]<<8 | S[D&255]) ^ W[k + j]) >>> 0); }
+      for (let j = 0; j < 16 && pos + j < d.length; j++) out[pos + j] = d[pos + j] ^ ks[j];
+      lo = (lo + 1) >>> 0; if (lo === 0) hi = (hi + 1) >>> 0;
+    }
+    return out;
+  }
+  return {sha256, hmac, pbkdf2, aesCtr, gleich};
+})();
+window.PP_JS = JS;  /* für Tests der Rückfall-Umsetzung */
+
+$("#s_form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const knopf = $("#s_knopf"); knopf.disabled = true; knopf.textContent = "Wird geöffnet …"; $("#s_fehler").textContent = "";
+  try {
+    const D = await entpacken(await entschluesseln($("#s_passwort").value));
+    $("#s_passwort").value = "";
+    start(D);
+  } catch (e) {
+    $("#s_fehler").textContent = e.message === "passwort" ? "Das Passwort ist nicht richtig." :
+      e.message === "browser" ? "Bitte öffnen Sie die Datei in einem aktuellen Browser (z. B. Chrome, Firefox, Edge)." :
+      "Die Datei konnte nicht geöffnet werden (" + e.message + ").";
+  } finally { knopf.disabled = false; knopf.textContent = "Öffnen"; }
+});
+
+/* ---------- Anwendung ---------- */
+let D, karte, kartenBereit = false;
+const FARBEN = ["#4c9a2a","#d4a017","#2b7bba","#c0504d","#8064a2","#4bacc6","#f79646","#7f6000","#00a087","#b6497d","#5a8f7b","#9c755f"];
+const farbeVon = (code) => { const liste = [...new Set(D.lose.map((l) => l.nutzung_code))].sort(); return FARBEN[liste.indexOf(code) % FARBEN.length]; };
+const ZAHLUNG = {JAEHRLICH: "jährlich", HALBJAEHRLICH: "halbjährlich", QUARTALSWEISE: "vierteljährlich", MONATLICH: "monatlich"};
+const REITER = [["uebersicht", "Übersicht"], ["karte", "Karte"], ["vertraege", "Verträge"], ["flaechen", "Flächen"],
+                ["dokumente", "Dokumente"], ["auswertung", "Auswertung"], ["angaben", "Gespeicherte Angaben"]];
+
+function start(daten) {
+  D = daten;
+  $("#sperre").classList.add("versteckt"); $("#app").classList.remove("versteckt");
+  $("#k_name").textContent = D.paechter.name;
+  document.title = "Pachtdaten " + D.paechter.name;
+  $("#k_unter").textContent = [D.gemeinde.name, "Stand " + datum(D.stand) + " " + D.stand.slice(11, 16)].filter(Boolean).join(" · ");
+  $("#reiter").innerHTML = REITER.map(([k, t]) => `<button data-r="${k}">${t}</button>`).join("");
+  $("#reiter").addEventListener("click", (e) => { const r = e.target.dataset.r; if (r) zeige(r); });
+  $("#fuss").innerHTML = `${esc(D.gemeinde.name)}${D.gemeinde.anschrift ? " · " + esc(D.gemeinde.anschrift) : ""}${D.gemeinde.ort ? " · " + esc(D.gemeinde.ort) : ""}<br>
+    Auszug aus der Pachtverwaltung, Stand ${datum(D.stand)} – maßgeblich sind die unterzeichneten Verträge.
+    Karte: Leaflet · Hintergrund (online) basemap.de, © GeoBasis-DE / BKG ${new Date().getFullYear()}, CC BY 4.0.`;
+  zeige("uebersicht");
+}
+function zeige(r) {
+  document.querySelectorAll("#reiter button").forEach((b) => b.classList.toggle("an", b.dataset.r === r));
+  ({uebersicht, karte: kartenSeite, vertraege, flaechen, dokumente, auswertung, angaben})[r]();
+  window.scrollTo(0, 0);
+}
+const lose = (vid) => D.lose.filter((l) => vid == null || l.vertrag_id === vid);
+const summe = (a, f) => a.reduce((s, x) => s + (f(x) || 0), 0);
+function kuendigungBis(v) {
+  if (!v.ende || v.kuendigungsfrist == null) return null;
+  const d = new Date(v.ende); d.setMonth(d.getMonth() - v.kuendigungsfrist); return d.toISOString().slice(0, 10);
+}
+
+function uebersicht() {
+  const aktiv = D.vertraege.filter((v) => v.status_code === "AKTIV");
+  const heute = new Date().toISOString().slice(0, 10);
+  const fristen = D.vertraege.flatMap((v) => [
+    v.ende && {tag: v.ende, text: `Pachtende Vertrag ${esc(v.nr)}`},
+    kuendigungBis(v) && {tag: kuendigungBis(v), text: `Ende der Kündigungsfrist Vertrag ${esc(v.nr)}`},
+  ].filter(Boolean)).filter((f) => f.tag >= heute).sort((a, b) => a.tag.localeCompare(b.tag)).slice(0, 8);
+  const p = D.paechter;
+  $("#inhalt").innerHTML = `
+    <div class="raster">
+      <div class="kachel"><div class="wert">${aktiv.length}</div><div class="titel">aktive Verträge (von ${D.vertraege.length})</div></div>
+      <div class="kachel"><div class="wert">${zahl(summe(D.lose, (l) => l.m2) / 10000, 2)}</div><div class="titel">ha Pachtfläche</div></div>
+      <div class="kachel"><div class="wert">${D.lose.length}</div><div class="titel">Pachtflächen (Lose)</div></div>
+      <div class="kachel"><div class="wert">${zahl(summe(aktiv, (v) => v.jahrespacht), 2)} €</div><div class="titel">Jahrespacht (aktive Verträge)</div></div>
+    </div>
+    <div class="karte"><h2>Nächste Fristen</h2>${fristen.length ? fristen.map((f) =>
+      `<div class="frist"><span>${f.text}</span><b>${datum(f.tag)}</b></div>`).join("") : '<p class="hinweis">Keine anstehenden Fristen.</p>'}</div>
+    <div class="karte"><h2>Pächter</h2><dl>
+      <dt>Name</dt><dd>${esc(p.name)}</dd>${p.nr ? `<dt>Pächter-Nr.</dt><dd>${esc(p.nr)}</dd>` : ""}
+      ${p.anschrift ? `<dt>Anschrift</dt><dd>${esc(p.anschrift)}</dd>` : ""}${p.betriebsnummer ? `<dt>Betriebsnummer</dt><dd>${esc(p.betriebsnummer)}</dd>` : ""}
+    </dl></div>
+    <div class="karte"><h2>Verträge</h2><div class="rollen"><table class="tabelle"><tr><th>Vertrag</th><th>Status</th><th>Laufzeit</th><th class="z">Fläche</th><th class="z">Jahrespacht</th></tr>
+      ${D.vertraege.map((v) => `<tr><td>${esc(v.nr)}</td><td>${status(v)}</td><td>${datum(v.beginn)} – ${v.ende ? datum(v.ende) : "unbefristet"}</td>
+        <td class="z">${ha(summe(lose(v.id), (l) => l.m2))}</td><td class="z">${euro(v.jahrespacht)}</td></tr>`).join("")}
+    </table></div></div>`;
+}
+const status = (v) => `<span class="marke ${v.status_code === "AKTIV" ? "" : v.status_code === "GEKUENDIGT" ? "warn" : "aus"}">${esc(v.status)}</span>`;
+
+function kartenSeite() {
+  $("#inhalt").innerHTML = `
+    <div class="kartenleiste">
+      <label>Hintergrund <select id="hg"><option value="farbe">Karte (basemap.de)</option><option value="grau">Karte grau (basemap.de)</option><option value="ohne">ohne (nur Flurstücke)</option></select></label>
+      <label>Vertrag <select id="kv"><option value="">alle</option>${D.vertraege.map((v) => `<option value="${v.id}">${esc(v.nr)}</option>`).join("")}</select></label>
+      <button class="knopf leicht" id="kz">Auf meine Flächen</button>
+      <span class="hinweis" id="kinfo"></span>
+    </div>
+    <div id="kartenrahmen"><div id="kartenfeld"></div></div>
+    <div class="legende" id="legende"></div>`;
+  if (karte) { karte.remove(); karte = null; }
+  karte = L.map("kartenfeld", {zoomControl: true, attributionControl: true, maxZoom: 20});
+  const url = (s) => `https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_${s}/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png`;
+  const attr = '© <a href="https://basemap.de" target="_blank" rel="noopener">basemap.de</a> / BKG ' + new Date().getFullYear() + ", CC BY 4.0";
+  const hg = {farbe: L.tileLayer(url("farbe"), {maxZoom: 20, maxNativeZoom: 18, attribution: attr}),
+              grau: L.tileLayer(url("grau"), {maxZoom: 20, maxNativeZoom: 18, attribution: attr})};
+  let fehlerZahl = 0;
+  Object.values(hg).forEach((l) => l.on("tileerror", () => { if (++fehlerZahl === 3) $("#kinfo").textContent = "Hintergrundkarte nicht erreichbar (offline) – es werden die Flurstücksgrenzen gezeigt."; }));
+  let aktuellHg = null;
+  const setzeHg = (k) => { if (aktuellHg) karte.removeLayer(aktuellHg); aktuellHg = hg[k] || null; if (aktuellHg) aktuellHg.addTo(karte).bringToBack(); };
+  setzeHg(navigator.onLine === false ? "ohne" : "farbe"); $("#hg").value = navigator.onLine === false ? "ohne" : "farbe";
+  $("#hg").onchange = (e) => setzeHg(e.target.value);
+
+  const flst = L.geoJSON({type: "FeatureCollection", features: D.flurstuecke.map((f) => ({type: "Feature", geometry: f.geom, properties: f}))},
+    {style: {color: "#555", weight: 1, fill: true, fillOpacity: 0, opacity: .8}, interactive: false}).addTo(karte);
+  const losLayer = L.geoJSON({type: "FeatureCollection", features: D.lose.map((l) => ({type: "Feature", geometry: l.geom, properties: l}))}, {
+    style: (f) => ({color: "#b03a2e", weight: 3, fillColor: farbeVon(f.properties.nutzung_code), fillOpacity: .45}),
+    onEachFeature: (f, lay) => {
+      const l = f.properties;
+      lay.bindPopup(`<b>${esc(l.los)}</b><br>Vertrag ${esc(l.vertrag)}<br>${esc(l.nutzung)} · ${ha(l.m2)}${l.pachtzins != null ? "<br>Pachtzins " + euro(l.pachtzins) : ""}<br><span style="color:#666">${esc(l.flurstuecke)}</span>`);
+      lay.bindTooltip(esc(l.los), {sticky: true});
+    }}).addTo(karte);
+  const nrLayer = L.layerGroup().addTo(karte);
+  const zentren = D.flurstuecke.map((f) => L.geoJSON(f.geom).getBounds().getCenter());
+  const nummern = () => {
+    nrLayer.clearLayers();
+    if (karte.getZoom() < 17) return;
+    const b = karte.getBounds(); let n = 0;
+    D.flurstuecke.forEach((f, i) => { if (n < 400 && b.contains(zentren[i])) { n++;
+      nrLayer.addLayer(L.tooltip({permanent: true, direction: "center", className: "flst-nr", interactive: false}).setLatLng(zentren[i]).setContent(esc(f.nr))); } });
+  };
+  karte.on("moveend zoomend", nummern);
+  const zoomen = (vid) => { const g = L.featureGroup(); losLayer.eachLayer((l) => { if (!vid || l.feature.properties.vertrag_id == vid) g.addLayer(l); });
+    if (g.getLayers().length) karte.fitBounds(g.getBounds(), {padding: [30, 30], maxZoom: 18}); else if (flst.getLayers().length) karte.fitBounds(flst.getBounds()); else karte.setView([51, 10], 6); };
+  $("#kz").onclick = () => zoomen($("#kv").value);
+  $("#kv").onchange = (e) => { losLayer.setStyle((f) => ({fillOpacity: !e.target.value || f.properties.vertrag_id == e.target.value ? .45 : .08,
+    opacity: !e.target.value || f.properties.vertrag_id == e.target.value ? 1 : .25})); zoomen(e.target.value); };
+  zoomen(window._zielVertrag || ""); if (window._zielLos) { losLayer.eachLayer((l) => { if (l.feature.properties.id === window._zielLos) { karte.fitBounds(l.getBounds(), {maxZoom: 18}); l.openPopup(); } }); }
+  window._zielVertrag = window._zielLos = null;
+  const nutzungen = [...new Map(D.lose.map((l) => [l.nutzung_code, l.nutzung])).entries()];
+  $("#legende").innerHTML = nutzungen.map(([c, t]) => `<span><i style="background:${farbeVon(c)}"></i>${esc(t)}</span>`).join("") +
+    '<span><i style="background:#fff;border-color:#555"></i>Flurstücksgrenzen</span>';
+  setTimeout(() => karte.invalidateSize(), 50);
+}
+
+function vertraege() {
+  $("#inhalt").innerHTML = D.vertraege.map((v) => {
+    const ls = lose(v.id), doks = D.dokumente.filter((d) => d.vertrag === v.nr);
+    return `<div class="karte"><h2>Vertrag ${esc(v.nr)} ${status(v)}</h2><dl>
+      ${v.art ? `<dt>Vertragsart</dt><dd>${esc(v.art)}</dd>` : ""}
+      <dt>Pachtbeginn</dt><dd>${datum(v.beginn)}</dd><dt>Pachtende</dt><dd>${v.ende ? datum(v.ende) : "unbefristet"}</dd>
+      ${v.kuendigungsfrist != null ? `<dt>Kündigungsfrist</dt><dd>${v.kuendigungsfrist} Monate${kuendigungBis(v) ? " (Kündigung bis " + datum(kuendigungBis(v)) + ")" : ""}</dd>` : ""}
+      ${v.verlaengerung ? `<dt>Verlängerung</dt><dd>um ${v.verlaengerung} Jahr(e), wenn nicht gekündigt</dd>` : ""}
+      <dt>Jahrespacht</dt><dd>${euro(v.jahrespacht)}${v.zahlungsweise ? " · " + esc(ZAHLUNG[v.zahlungsweise] || v.zahlungsweise.toLowerCase()) : ""}</dd>
+      <dt>Fläche</dt><dd>${ha(summe(ls, (l) => l.m2))} in ${ls.length} Pachtfläche(n)</dd>
+      ${v.aktenzeichen ? `<dt>Aktenzeichen</dt><dd>${esc(v.aktenzeichen)}</dd>` : ""}</dl>
+      <h3>Pachtflächen</h3>${losTabelle(ls)}
+      <p><button class="knopf leicht" onclick="window._zielVertrag=${v.id};zeige('karte')">In der Karte zeigen</button>
+      ${doks.length ? `<button class="knopf leicht" onclick="zeige('dokumente')">${doks.length} Dokument(e)</button>` : ""}</p></div>`;
+  }).join("");
+}
+function losTabelle(ls, mitVertrag = false) {
+  return `<div class="rollen"><table class="tabelle"><tr>${mitVertrag ? "<th>Vertrag</th>" : ""}<th>Pachtfläche</th><th>Nutzung</th><th class="z">Fläche</th><th class="z">Pachtzins</th><th>Flurstücke</th><th></th></tr>
+    ${ls.map((l) => `<tr>${mitVertrag ? `<td>${esc(l.vertrag)}</td>` : ""}<td>${esc(l.los)}</td><td>${esc(l.nutzung)}</td><td class="z">${ha(l.m2)}</td>
+      <td class="z">${euro(l.pachtzins)}</td><td>${esc(l.flurstuecke)}</td><td><a href="#" onclick="window._zielLos=${l.id};zeige('karte');return false">Karte</a></td></tr>`).join("")}
+    <tr><td colspan="${mitVertrag ? 3 : 2}"><b>Summe</b></td><td class="z"><b>${ha(summe(ls, (l) => l.m2))}</b></td><td class="z"><b>${euro(summe(ls, (l) => l.pachtzins))}</b></td><td colspan="2"></td></tr></table></div>`;
+}
+function flaechen() {
+  const opt = D.vertraege.map((v) => `<option value="${v.id}">${esc(v.nr)}</option>`).join("");
+  const nutz = [...new Set(D.lose.map((l) => l.nutzung))].sort().map((n) => `<option>${esc(n)}</option>`).join("");
+  $("#inhalt").innerHTML = `<div class="karte"><div class="kartenleiste">
+      <label>Vertrag <select id="fv"><option value="">alle</option>${opt}</select></label>
+      <label>Nutzung <select id="fn"><option value="">alle</option>${nutz}</select></label>
+      <button class="knopf leicht" id="csv">CSV speichern</button><button class="knopf leicht" id="gj">GeoJSON speichern</button></div>
+      <div id="ft"></div><p class="hinweis">CSV öffnet z. B. Excel oder LibreOffice; GeoJSON lässt sich in GIS-Programmen (z. B. QGIS) und vielen Betriebsprogrammen einlesen (Koordinaten WGS 84).</p></div>`;
+  const auswahl = () => D.lose.filter((l) => (!$("#fv").value || l.vertrag_id == $("#fv").value) && (!$("#fn").value || l.nutzung === $("#fn").value));
+  const zeichne = () => { $("#ft").innerHTML = losTabelle(auswahl(), true); };
+  $("#fv").onchange = $("#fn").onchange = zeichne; zeichne();
+  $("#csv").onclick = () => {
+    const z = [["Vertrag","Pachtfläche","Nutzung","Fläche m²","Fläche ha","Pachtzins €","Flurstücke"]].concat(auswahl().map((l) =>
+      [l.vertrag, l.los, l.nutzung, Math.round(l.m2 || 0), zahl((l.m2 || 0) / 10000, 4), l.pachtzins == null ? "" : zahl(l.pachtzins, 2), l.flurstuecke]));
+    // Zellen mit führendem = + - @ Tab CR wertet Excel als Formel aus: vorangestelltes ' (Core #12, wie pachtkern.csv_sicher)
+    const zelle = (x) => { const s = String(x ?? ""); return s.length > 1 && /^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+(?:[.,]\d+)*(?:[eE][+-]?\d+)?$/.test(s) ? "'" + s : s; };
+    speichern("﻿" + z.map((r) => r.map((x) => `"${zelle(x).replace(/"/g, '""')}"`).join(";")).join("\r\n"), "Pachtflaechen.csv", "text/csv");
+  };
+  $("#gj").onclick = () => speichern(JSON.stringify({type: "FeatureCollection", features: auswahl().map((l) => ({type: "Feature", geometry: l.geom,
+    properties: {vertrag: l.vertrag, pachtflaeche: l.los, nutzung: l.nutzung, flaeche_m2: Math.round(l.m2 || 0), pachtzins_eur: l.pachtzins, flurstuecke: l.flurstuecke}}))}),
+    "Pachtflaechen.geojson", "application/geo+json");
+}
+function speichern(inhalt, name, typ) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([inhalt], {type: typ})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+function dokumente() {
+  const gruppen = D.vertraege.map((v) => [v, D.dokumente.filter((d) => d.vertrag === v.nr)]).filter(([, ds]) => ds.length);
+  $("#inhalt").innerHTML = gruppen.length ? gruppen.map(([v, ds]) => `<div class="karte"><h2>Vertrag ${esc(v.nr)}</h2>${ds.map((d) => {
+      const i = D.dokumente.indexOf(d);
+      return `<div class="dokument"><div><b>${esc(d.titel)}</b><br><span class="hinweis">${esc(d.art)}${d.datum ? " · " + datum(d.datum) : ""}${d.version ? " · Version " + d.version : ""}</span>
+        ${d.hinweis ? `<br><span class="hinweis">${esc(d.hinweis)}</span>` : ""}</div>
+        ${d.index != null ? `<div class="aktionen"><a class="knopf leicht" href="#" data-d="${i}" data-a="oeffnen">Öffnen</a><a class="knopf" href="#" data-d="${i}" data-a="speichern">Speichern</a></div>` : ""}</div>`;
+    }).join("")}</div>`).join("") : '<div class="karte"><p class="hinweis">Zu Ihren Verträgen liegen keine Dokumente bei.</p></div>';
+  $("#inhalt").onclick = (e) => {
+    const a = e.target.closest("a[data-d]"); if (!a) return; e.preventDefault();
+    const d = D.dokumente[+a.dataset.d], typ = ANZEIGEN.includes(d.mime) ? d.mime : "application/octet-stream";
+    const blob = new Blob([D.inhalte[d.index]], {type: typ});
+    if (a.dataset.a === "speichern" || typ === "application/octet-stream") return speichern(blob, d.dateiname, typ);
+    const url = URL.createObjectURL(blob); const w = window.open(url, "_blank"); if (!w) speichern(blob, d.dateiname, typ);
+  };
+}
+
+/* ---------- Auswertung (SVG-Diagramme) ---------- */
+function balken(daten, einheit, n = 0) {
+  if (!daten.length) return '<p class="hinweis">Keine Daten.</p>';
+  const max = Math.max(...daten.map((d) => d.wert), 1), h = 26, b = 640, lab = 170;
+  return `<svg class="diagramm" viewBox="0 0 ${b} ${daten.length * h + 6}" width="100%" role="img">${daten.map((d, i) => {
+    const w = Math.max(2, (b - lab - 110) * d.wert / max);
+    return `<text x="${lab - 8}" y="${i * h + 18}" text-anchor="end" font-size="12" fill="#333">${esc(d.titel.length > 26 ? d.titel.slice(0, 25) + "…" : d.titel)}</text>
+      <rect x="${lab}" y="${i * h + 5}" width="${w}" height="17" rx="3" fill="${d.farbe || "#2e6b3a"}"/>
+      <text x="${lab + w + 6}" y="${i * h + 18}" font-size="12" fill="#333">${zahl(d.wert, n)} ${einheit}</text>`; }).join("")}</svg>`;
+}
+function laufzeiten() {
+  const vs = D.vertraege.filter((v) => v.beginn); if (!vs.length) return '<p class="hinweis">Keine Daten.</p>';
+  const jetzt = Date.now(), t = (s) => new Date(s).getTime();
+  const von = Math.min(...vs.map((v) => t(v.beginn))), bis = Math.max(jetzt, ...vs.map((v) => v.ende ? t(v.ende) : jetzt + 5 * 3.15e10));
+  const b = 640, lab = 120, h = 26, x = (z) => lab + (b - lab - 20) * (z - von) / Math.max(bis - von, 1);
+  const jahre = []; for (let j = new Date(von).getFullYear() + 1; j <= new Date(bis).getFullYear(); j++) jahre.push(j);
+  const schritt = Math.ceil(jahre.length / 8);
+  return `<svg class="diagramm" viewBox="0 0 ${b} ${vs.length * h + 34}" width="100%" role="img">
+    ${jahre.filter((j, i) => i % schritt === 0).map((j) => `<line x1="${x(new Date(j, 0, 1).getTime())}" x2="${x(new Date(j, 0, 1).getTime())}" y1="0" y2="${vs.length * h + 6}" stroke="#e3e3e3"/>
+      <text x="${x(new Date(j, 0, 1).getTime())}" y="${vs.length * h + 24}" font-size="11" text-anchor="middle" fill="#666">${j}</text>`).join("")}
+    ${vs.map((v, i) => `<text x="${lab - 8}" y="${i * h + 18}" text-anchor="end" font-size="12">${esc(v.nr)}</text>
+      <rect x="${x(t(v.beginn))}" y="${i * h + 5}" width="${Math.max(2, x(v.ende ? t(v.ende) : bis) - x(t(v.beginn)))}" height="17" rx="3"
+        fill="${v.status_code === "AKTIV" ? "#2e6b3a" : "#9aa59c"}" opacity="${v.ende ? 1 : .55}"/>`).join("")}
+    <line x1="${x(jetzt)}" x2="${x(jetzt)}" y1="0" y2="${vs.length * h + 6}" stroke="#b03a2e" stroke-width="2"/>
+    <text x="${x(jetzt) + 4}" y="12" font-size="11" fill="#b03a2e">heute</text></svg>`;
+}
+function angaben() {
+  const p = D.paechter, a = D.angaben || {}, vg = D.vorgaenge || [];
+  const zeile = (t, w) => w ? `<dt>${t}</dt><dd>${esc(w)}</dd>` : "";
+  $("#inhalt").innerHTML = `
+    <div class="karte"><p class="hinweis">Alle Angaben, die die Pachtverwaltung zu Ihnen speichert (Auskunft nach Art. 15 DSGVO).
+      Verträge, Flächen und Dokumente stehen auf den übrigen Seiten. Fragen zur Verarbeitung beantwortet ${esc(D.gemeinde.name || "die Gemeinde")}.</p></div>
+    <div class="karte"><h2>Person und Kontakt</h2><dl>
+      ${zeile("Name", p.name)}${zeile("Anrede", p.anrede)}${zeile("Pächter-Nr.", p.nr)}${zeile("Anschrift", p.anschrift)}
+      ${zeile("Telefon", a.telefon)}${zeile("E-Mail", a.email)}${zeile("Betriebsnummer", p.betriebsnummer)}
+      ${zeile("Bemerkung", a.bemerkung)}<dt>Status</dt><dd>${a.aktiv === false ? "deaktiviert" : "aktiv"}</dd>
+      ${a.erfasst ? `<dt>Erfasst am</dt><dd>${datum(a.erfasst)}</dd>` : ""}${a.geaendert ? `<dt>Zuletzt geändert</dt><dd>${datum(a.geaendert)}</dd>` : ""}
+    </dl></div>
+    <div class="karte"><h2>Zahlung</h2>${a.iban || a.sepa_mandat || a.kassenzeichen ? `<dl>
+      ${zeile("IBAN", a.iban)}${zeile("SEPA-Mandat", a.sepa_mandat)}${zeile("Kassenzeichen", a.kassenzeichen)}</dl>`
+      : '<p class="hinweis">Keine Bankverbindung gespeichert.</p>'}</div>
+    <div class="karte"><h2>Vorgänge (${vg.length})</h2>${vg.length ? `<div class="rollen"><table class="tabelle">
+      <tr><th>Datum</th><th>Bezug</th><th>Aktion</th><th>Beschreibung</th><th>Begründung</th></tr>
+      ${vg.map((v) => `<tr><td>${datum(v.zeit)}</td><td>${esc(v.bezug)}</td><td>${esc(v.aktion)}</td><td>${esc(v.text)}</td><td>${esc(v.grund)}</td></tr>`).join("")}
+    </table></div><p class="hinweis">Bearbeitungsschritte zu Ihnen und Ihren Verträgen, neueste zuerst; ohne Namen der Bearbeiter.</p>`
+      : '<p class="hinweis">Keine Vorgänge gespeichert.</p>'}</div>`;
+}
+function auswertung() {
+  const nutz = [...new Map(D.lose.map((l) => [l.nutzung_code, l.nutzung])).entries()].map(([c, t]) =>
+    ({titel: t, wert: summe(D.lose.filter((l) => l.nutzung_code === c), (l) => l.m2) / 10000, farbe: farbeVon(c)})).sort((a, b) => b.wert - a.wert);
+  const gem = {}; D.lose.forEach((l) => (l.flurstuecke || "").split("; ").forEach((f) => { const g = f.split(",")[0]; if (g) gem[g] = (gem[g] || 0) + 1; }));
+  const pacht = D.vertraege.filter((v) => v.jahrespacht).map((v) => ({titel: v.nr, wert: v.jahrespacht})).sort((a, b) => b.wert - a.wert);
+  const flaecheV = D.vertraege.map((v) => ({titel: v.nr, wert: summe(lose(v.id), (l) => l.m2) / 10000})).filter((x) => x.wert).sort((a, b) => b.wert - a.wert);
+  const gesamtHa = summe(D.lose, (l) => l.m2) / 10000, gesamtPacht = summe(D.vertraege.filter((v) => v.status_code === "AKTIV"), (v) => v.jahrespacht);
+  $("#inhalt").innerHTML = `
+    <div class="raster"><div class="kachel"><div class="wert">${zahl(gesamtHa, 2)} ha</div><div class="titel">Pachtfläche gesamt</div></div>
+      <div class="kachel"><div class="wert">${gesamtHa ? zahl(gesamtPacht / gesamtHa, 2) + " €" : "–"}</div><div class="titel">Pacht je Hektar (Durchschnitt)</div></div>
+      <div class="kachel"><div class="wert">${Object.keys(gem).length}</div><div class="titel">Gemarkung(en)</div></div></div>
+    <div class="karte"><h2>Fläche nach Nutzung</h2>${balken(nutz, "ha", 2)}</div>
+    <div class="karte"><h2>Fläche je Vertrag</h2>${balken(flaecheV, "ha", 2)}</div>
+    <div class="karte"><h2>Jahrespacht je Vertrag</h2>${balken(pacht, "€", 2)}</div>
+    <div class="karte"><h2>Laufzeiten</h2>${laufzeiten()}<p class="hinweis">Hell: unbefristet bzw. nicht aktiv. Rote Linie: heute.</p></div>`;
+}
+</script>
+</body>
+</html>

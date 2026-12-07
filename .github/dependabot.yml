@@ -1,0 +1,12 @@
+# Aktualisierungen (Core #15): GitHub Actions (per Commit-SHA). Die Python-Abhängigkeiten haben nur Untergrenzen
+# (pyproject.toml); ihre Fassungen legen Web-Anwendung (Lock-Datei) und QGIS fest, pip-audit prüft die neuesten.
+# Die Images der CI (postgis, gitleaks) bitte von Hand mit anheben. PRs gehen nach dev wie jede andere Änderung.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: weekly
+      day: monday
+    labels: ["type: improvement", "security"]

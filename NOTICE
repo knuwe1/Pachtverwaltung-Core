@@ -1,0 +1,30 @@
+Pachtverwaltung-Core
+Teil der Produktfamilie Pachtverwaltung (Pachtverwaltung-Core, -Web, -QGIS)
+
+Copyright 2026 Knut Wehr und Jens Rieso
+
+Ursprung:
+  Entstanden als privates Projekt von Knut Wehr und Jens Rieso:
+  Fachanwendung zur Verwaltung kommunaler Pachtverträge.
+  Ursprüngliche Quelle: https://github.com/knuwe1/Pachtverwaltung-Core
+
+Urheber (Miturheber nach § 8 UrhG):
+  Knut Wehr  – Software Engineer
+  Jens Rieso – Product Owner
+
+Diese Software steht unter der Apache License, Version 2.0 (siehe LICENSE).
+
+Nach Abschnitt 4(d) der Lizenz muss jedes abgeleitete Werk, das weitergegeben
+wird, die Vermerke dieser NOTICE-Datei in lesbarer Form enthalten: in einer
+mitgelieferten NOTICE-Datei, in der Dokumentation oder in der Anzeige der
+Software, wo solche Hinweise üblicherweise erscheinen.
+
+Die Namen der Urheber dürfen ohne deren vorherige schriftliche Zustimmung
+nicht zur Bewerbung abgeleiteter Produkte verwendet werden (Abschnitt 6 der
+Lizenz).
+
+Komponenten Dritter:
+  pachtkern/web/leaflet/  Leaflet 1.9.4, BSD-2-Clause,
+                          Lizenztext in pachtkern/web/leaflet/LICENSE
+  Die optionalen Python-Pakete (pyproject.toml) werden nicht mitgeliefert
+  und stehen unter ihren eigenen Lizenzen.
