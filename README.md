@@ -3,7 +3,7 @@
 
 <img src="docs/assets/banner/banner-core.svg" width="100%" alt="Pachtverwaltung-Core">
 
-<img src="docs/assets/badges/version-core.svg" alt="Version 1.2.1"> <img src="docs/assets/badges/python.svg" alt="Python ab 3.10"> <img src="docs/assets/badges/postgis.svg" alt="PostgreSQL 16 / PostGIS 3.4">
+<img src="docs/assets/badges/version-core.svg" alt="Version 1.3.0"> <img src="docs/assets/badges/python.svg" alt="Python ab 3.10"> <img src="docs/assets/badges/postgis.svg" alt="PostgreSQL 16 / PostGIS 3.4">
 
 </div>
 

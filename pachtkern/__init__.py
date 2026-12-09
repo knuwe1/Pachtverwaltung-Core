@@ -6,4 +6,4 @@ Genutzt vom QGIS-Plugin (im Plugin-ZIP unter kommunal_pacht/_kern) und von der W
 Module mit QGIS/Qt gehören nicht hierher – sie liegen im Plugin (kommunal_pacht/core).
 """
 
-__version__ = "1.2.1"
+__version__ = "1.3.0"
