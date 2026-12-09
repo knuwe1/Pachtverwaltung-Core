@@ -152,13 +152,13 @@ def badge(label: str, wert: str, farbe: str) -> str:
 schreibe("logos/signet.svg", icon())
 for m, (name, _) in MODUL.items():
     schreibe(f"logos/{m}.svg", icon(m, f"Pachtverwaltung-{name}"))
-schreibe("banner/banner-core.svg", banner("core", "Fachdienste, Basisschema und Schema-Aktualisierung", "Python-Paket pachtkern · Version 1.2.1"))
-schreibe("banner/banner-web.svg", banner("web", "Kommunale Pachtverwaltung als Web-Anwendung im Browser", "Server pachtserver · Client · Bereitstellung · Version 1.3.1"))
-schreibe("banner/banner-qgis.svg", banner("qgis", "QGIS-Plugin „Kommunale Pachtverwaltung (ALKIS / PostNAS)“", "Plugin kommunal_pacht · QGIS ab 3.28 · Version 1.2.1"))
+schreibe("banner/banner-core.svg", banner("core", "Fachdienste, Basisschema und Schema-Aktualisierung", "Python-Paket pachtkern · Version 1.3.0"))
+schreibe("banner/banner-web.svg", banner("web", "Kommunale Pachtverwaltung als Web-Anwendung im Browser", "Server pachtserver · Client · Bereitstellung · Version 1.4.0"))
+schreibe("banner/banner-qgis.svg", banner("qgis", "QGIS-Plugin „Kommunale Pachtverwaltung (ALKIS / PostNAS)“", "Plugin kommunal_pacht · QGIS ab 3.28 · Version 1.3.0"))
 schreibe("banner/banner-suite.svg", suite())
 schreibe("elemente/trenner.svg", trenner())
-for name, (l, w, f) in {"version-core": ("Version", "1.2.1", "core"), "version-web": ("Version", "1.3.1", "web"),
-                        "version-qgis": ("Version", "1.2.1", "qgis"), "python": ("Python", "ab 3.10", "core"),
+for name, (l, w, f) in {"version-core": ("Version", "1.3.0", "core"), "version-web": ("Version", "1.4.0", "web"),
+                        "version-qgis": ("Version", "1.3.0", "qgis"), "python": ("Python", "ab 3.10", "core"),
                         "postgis": ("PostgreSQL / PostGIS", "16 / 3.4", "core"), "qgis-min": ("QGIS", "ab 3.28", "qgis")}.items():
     schreibe(f"badges/{name}.svg", badge(l, w, f))
 print(f"SVG-Dateien geschrieben nach {OUT}")
