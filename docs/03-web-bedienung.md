@@ -402,7 +402,8 @@ Die Lagepläne vieler Verträge auf einmal erzeugen Sie in der Vertragsliste üb
 
 - Jeder Lageplan entsteht wie im Reiter *Lageplan*, mit dem gewählten Ersteller und auf Wunsch mit den Kartenebenen.
 - **Als ZIP herunterladen** liefert ein PDF je Vertrag; das ZIP liegt 7 Tage bereit. **Am jeweiligen Vertrag ablegen** (mit dem Recht „bearbeiten“) ersetzt dort den vorhandenen Lageplan.
-- Die Lagepläne entstehen im Hintergrund – Sie sehen den Fortschritt und können weiterarbeiten oder **abbrechen**; abgebrochen wird nichts abgelegt. Verträge, für die kein Lageplan entstehen konnte, stehen mit Grund im Ergebnis.
+- Die Lagepläne entstehen im Hintergrund – Sie sehen den Fortschritt und können weiterarbeiten oder **abbrechen**; abgebrochen wird nichts abgelegt. Verträge, für die kein Lageplan entstehen konnte, stehen mit Grund im Ergebnis – etwa „hat keine aktiven Pachtflächen“, wenn die aktiven Pachtlose keine Fläche haben, oder „Technischer Fehler: …“. Die übrigen Verträge werden trotzdem erzeugt und abgelegt.
+- **Prüflauf:** zeigt vorab, für welche Verträge ein Lageplan entstünde und für welche nicht (mit Grund). Er legt nichts ab, liefert kein ZIP und lässt die Kartenebenen weg; ob das Ablegen am Vertrag gelingt, prüft er nicht. **Lauf mit den … funktionierenden Verträgen vorbereiten** übernimmt die gelungenen Verträge unter *Nur diese Verträge*; danach **Lagepläne erzeugen**.
 
 ## 3.16 Kartenkopie {#kartenkopie}
 

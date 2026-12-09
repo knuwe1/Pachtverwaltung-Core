@@ -557,7 +557,7 @@ In der Spalte „Zweck“ steht der Statuscode nur, wenn er von 200 abweicht. Ge
 | POST | `/kartenkopie/vorschau.png` | Vorschau der Kartenkopie als PNG | `drucken` |
 | POST | `/kartenkopie/kartenkopie.{format}` | Kartenkopie als `pdf`, `png` oder `svg` zum Herunterladen | `drucken` |
 | POST | `/serien-lageplaene/pruefen` | Serien-Lagepläne: Zahl der Verträge der Auswahl und die ersten 50 Nummern | `drucken` |
-| POST | `/serien-lageplaene` | Serien-Lagepläne starten (202, Hintergrundaufgabe `serien_lageplaene`) | `drucken`; für das Ablegen zusätzlich `bearbeiten` |
+| POST | `/serien-lageplaene` | Serien-Lagepläne starten (202, Hintergrundaufgabe `serien_lageplaene`); mit `pruefen` als Prüflauf ohne Ablage und ZIP, Ergebnis mit `vertraege_ok` | `drucken`; für das Ablegen zusätzlich `bearbeiten` |
 | GET | `/serien-lageplaene/{auftrag_id}.zip` | ZIP der Serien-Lagepläne; nur für die Person, die die Hintergrundaufgabe gestartet hat | `drucken` |
 
 ### Endpunkte: Aufgaben
@@ -1222,7 +1222,7 @@ Dieser Abschnitt hält fest, was ein Fachmodul technisch über den Kern hinaus t
 | Kartenkopie, Kartenteil | gemeinsam mit dem Lageplan. Flurstücke sind bis 1:5.000 beschriftet. In kleineren Maßstäben werden sie vereinfacht (0,1 mm auf dem Papier) und nicht beschriftet. | `kartenkopie.py`, `lageplan.py` |
 | Kartenkopie, Aufbau | Einstellungen (`kartenkopie.textblock`), Platzhalter und Texte kommen aus dem Kern. Im Server entstehen die Auswahl, die zusammenhängenden Gruppen (`gruppen()` mit Shapely), der Umbruch des Textblocks mit gemessener Schriftbreite, Nordpfeil und Maßstabsleiste. Das PDF setzt jede Seite in der Größe ihres Blatts. | `kartenkopie.py`, `lageplan.py`; C / `pachtkern/kartenkopie.py` |
 | Kartenkopie, Formate | `pdf`, `png`, `svg` | `kartenkopie.py`, `FORMATE` |
-| Serien-Lagepläne | Auswahl wie die Kartenkopie; Verträge mit aktiven Pachtflächen, höchstens 500. Beim Ausführen bestimmt die Hintergrundaufgabe die Auswahl neu. Das Ergebnis ist ein ZIP in der Server-Zwischenablage oder die Ablage an den Verträgen. Eine Transaktion: Nach einem Abbruch ist nichts abgelegt. | `serien_lageplaene.py`, `MAX_VERTRAEGE` |
+| Serien-Lagepläne | Auswahl wie die Kartenkopie; Verträge mit aktiven Pachtflächen, höchstens 500. Beim Ausführen bestimmt die Hintergrundaufgabe die Auswahl neu. Das Ergebnis ist ein ZIP in der Server-Zwischenablage oder die Ablage an den Verträgen. Eine Transaktion: Nach einem Abbruch ist nichts abgelegt. Jeder Vertrag läuft in einem eigenen Savepoint; ein fachlicher oder technischer Fehler nimmt nur diesen Vertrag zurück, nur Abbrechen, Zeitlimit und eine verlorene Datenbankverbindung beenden den ganzen Auftrag. Der Prüflauf (`pruefen`) plant, zeichnet und setzt jeden Vertrag als PDF, ohne Kartenebenen, ZIP und Ablage. | `serien_lageplaene.py`, `MAX_VERTRAEGE` |
 | Übergabe im Client | Karte und Vertragsliste geben ihre Auswahl über `client/src/uebergabe.ts` an Kartenkopie und Serien-Lagepläne weiter. | `client/src/uebergabe.ts` |
 
 ### Importe, GeoPackage-Sicherung, räumliche Abfrage, Pächter-Paket
