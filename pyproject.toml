@@ -1,6 +1,6 @@
 [project]
 name = "pachtkern"
-version = "1.2.1"
+version = "1.3.0"
 description = "Kern der Kommunalen Pachtverwaltung: Fachdienste, Basisschema und Schema-Aktualisierung (ohne QGIS)"
 requires-python = ">=3.10"
 # Im QGIS-Plugin bringt QGIS die Bibliotheken mit; die Web-Anwendung legt ihre Fassungen selbst fest.

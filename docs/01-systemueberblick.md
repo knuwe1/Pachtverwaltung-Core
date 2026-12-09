@@ -27,9 +27,9 @@ Die Web-Anwendung löst das Plugin schrittweise ab. Sie hebt Grenzen auf, die QG
 
 | Repository | Inhalt | Aufgabe | Version | Beleg |
 | --- | --- | --- | --- | --- |
-| **Pachtverwaltung-Core** | Python-Paket `pachtkern` | Fachdienste ohne QGIS, Basisschema der Datenbank, Schema-Aktualisierung | 1.2.1 | C / `pachtkern/__init__.py` |
-| **Pachtverwaltung-Web** | Server `pachtserver`, Client, Bereitstellung | Web-Anwendung: API, Hintergrunddienst, Oberfläche, Mandanten, Anmeldung und Rechte | 1.3.1 | W / `server/pachtserver/__init__.py` |
-| **Pachtverwaltung-QGIS** | Plugin `kommunal_pacht` | Oberfläche in QGIS, Kartenwerkzeuge und alles, was QGIS oder Qt braucht | 1.2.1 | Q / `qgis_plugin/kommunal_pacht/metadata.txt` |
+| **Pachtverwaltung-Core** | Python-Paket `pachtkern` | Fachdienste ohne QGIS, Basisschema der Datenbank, Schema-Aktualisierung | 1.3.0 | C / `pachtkern/__init__.py` |
+| **Pachtverwaltung-Web** | Server `pachtserver`, Client, Bereitstellung | Web-Anwendung: API, Hintergrunddienst, Oberfläche, Mandanten, Anmeldung und Rechte | 1.4.0 | W / `server/pachtserver/__init__.py` |
+| **Pachtverwaltung-QGIS** | Plugin `kommunal_pacht` | Oberfläche in QGIS, Kartenwerkzeuge und alles, was QGIS oder Qt braucht | 1.3.0 | Q / `qgis_plugin/kommunal_pacht/metadata.txt` |
 
 Der Kern ist eine Bibliothek, kein Dienst. Web-Anwendung und Plugin binden ihn als Git-Submodul `kern/` ein:
 
@@ -220,9 +220,9 @@ Jedes Repository zählt seine Version selbst, nach Semantic Versioning (`MAJOR.M
 
 | Repository | Version | Wo sie steht | Tags |
 | --- | --- | --- | --- |
-| Core | 1.2.1 | `pachtkern/__init__.py`, `pyproject.toml` | ab `v1.2.1` |
-| Web | 1.3.1 | `server/pachtserver/__init__.py` | ab `v1.3.1` |
-| QGIS | 1.2.1 | `qgis_plugin/kommunal_pacht/metadata.txt` | ab `v1.2.1` |
+| Core | 1.3.0 | `pachtkern/__init__.py`, `pyproject.toml` | ab `v1.2.1` |
+| Web | 1.4.0 | `server/pachtserver/__init__.py` | ab `v1.3.1` |
+| QGIS | 1.3.0 | `qgis_plugin/kommunal_pacht/metadata.txt` | ab `v1.2.1` |
 
 **Öffentliche Repositories und Archiv.** Seit dem 07.12.2026 sind die drei Repositories öffentlich. Sie beginnen mit einem bereinigten Stand (Core 1.2.1, Web 1.3.1, QGIS 1.2.1); die Entwicklung davor liegt in nicht öffentlichen Archiv-Repositories. Nummern von Issues und Pull Requests aus dieser Zeit, etwa „#451“, „Core #11“ oder „Q #463“ in Doku, Changelogs und Kommentaren, beziehen sich auf das Archiv, nicht auf die Issues der öffentlichen Repositories. Ältere Versionen und Tags gibt es nur im Archiv.
 
@@ -248,8 +248,8 @@ Ein Stand der Web-Anwendung oder des Plugins passt immer zu genau einem Stand de
 
 | Repository | Branch `main` | Branch `dev` |
 | --- | --- | --- |
-| Web | Kern `v1.2.1` | Kern `v1.2.1`, bis ein neuerer Stand des Kerns eingebunden wird |
-| QGIS | Kern `v1.2.1` | Kern `v1.2.1`, bis ein neuerer Stand des Kerns eingebunden wird |
+| Web | Kern `v1.3.0` | Kern `v1.3.0`, bis ein neuerer Stand des Kerns eingebunden wird |
+| QGIS | Kern `v1.3.0` | Kern `v1.3.0`, bis ein neuerer Stand des Kerns eingebunden wird |
 
 **Unterstützte Umgebungen**
 
