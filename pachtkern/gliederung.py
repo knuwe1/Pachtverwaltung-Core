@@ -1128,8 +1128,10 @@ class GliederungService:
     def aufteilen_vorschau(self, gml_id, teile: list[dict[str, Any]]) -> dict[str, Any]:
         """
         Zusammenfassung je Vertrag vor dem Speichern: `vertraege` mit Jahrespacht bzw. Pauschalpacht, Fläche aller
-        Lose vorher/nachher und je Los `vorher_m2`, `nachher_m2`, `art` (bleibt, geaendert, neu, leer). `leere_lose`:
-        Lose, die auf diesem Flurstück kein Teil bekommen und nirgends sonst Fläche haben.
+        Lose vorher/nachher und je Los `vorher_m2`, `nachher_m2`, `art` (bleibt, geaendert, neu, leer) sowie
+        `keine_aktive_mehr`: der Vertrag hätte danach keine aktive Pachtfläche mehr (z. B. kein Lageplan möglich).
+        `leere_lose`: Lose, die auf diesem Flurstück kein Teil bekommen und nirgends sonst Fläche haben.
+        `vertraege_ohne_pachtflaeche`: die Verträge mit `keine_aktive_mehr`, für eine Warnung vor dem Speichern.
         """
         info = self.uebersicht(gml_id)
         with self.db.get_cursor() as cur:
@@ -1140,7 +1142,8 @@ class GliederungService:
                 SELECT v.id AS vertrag_id, v.vertragsnummer, v.pachtzins_pauschal_eur,
                        pa.nachname_oder_firma || COALESCE(', ' || pa.vorname, '') AS paechter_name,
                        COALESCE((SELECT SUM(pf.flaeche_gis_m2) FROM pacht.pacht_flaeche pf
-                                 WHERE pf.vertrag_id = v.id AND pf.aktiv), 0) AS vorher_m2
+                                 WHERE pf.vertrag_id = v.id AND pf.aktiv), 0) AS vorher_m2,
+                       (SELECT COUNT(*) FROM pacht.pacht_flaeche pf WHERE pf.vertrag_id = v.id AND pf.aktiv) AS lose_aktiv
                 FROM pacht.vertrag v JOIN pacht.partei pa ON pa.id = v.paechter_id
                 WHERE v.id = ANY(%s) ORDER BY v.vertragsnummer;
                 """,
@@ -1174,7 +1177,12 @@ class GliederungService:
                 v["nachher_m2"] += float(t["flaeche_m2"])
         for v in vertraege.values():
             v["vorher_m2"], v["nachher_m2"] = round(v["vorher_m2"], 2), round(v["nachher_m2"], 2)
-        return {"vertraege": list(vertraege.values()), "leere_lose": leere,
+            aktiv_nachher = int(v.pop("lose_aktiv")) - sum(lo["art"] == "leer" for lo in v["lose"]) \
+                + sum(lo["art"] == "neu" for lo in v["lose"])
+            v["keine_aktive_mehr"] = aktiv_nachher <= 0
+        ohne = [{"vertrag_id": v["vertrag_id"], "vertragsnummer": v["vertragsnummer"],
+                 "paechter_name": v["paechter_name"]} for v in vertraege.values() if v["keine_aktive_mehr"]]
+        return {"vertraege": list(vertraege.values()), "leere_lose": leere, "vertraege_ohne_pachtflaeche": ohne,
                 "unverpachtet_m2": round(sum(float(t["flaeche_m2"]) for t in teile if t["ziel"] == NICHT_VERPACHTET), 2)}
 
     @mit_quelle("Flurstück aufteilen")
